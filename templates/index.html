@@ -40,83 +40,152 @@
         </p>
       </section>
 
+      <!-- Threat Intelligence Overview & Analytics -->
+      <div class="metrics-row">
+        <div class="metric-card">
+          <h4>Total Analyzed Indicators</h4>
+          <div id="totalScans" class="metric-value">0</div>
+        </div>
+        <div class="metric-card">
+          <h4>Composite Threat Score</h4>
+          <div id="finalThreat" class="metric-value">0/100</div>
+        </div>
+        <div class="metric-card">
+          <h4>Threat Report</h4>
+          <button onclick="exportThreatReport()" class="btn-export">📥 Export Threat Report (PDF)</button>
+        </div>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="tool-box">
+          <h3>📊 Threat Scans by Module</h3>
+          <p class="tool-description">Real-time breakdown of analyzed telemetry across active security engines.</p>
+          <canvas id="moduleChart" style="max-height: 220px;"></canvas>
+        </div>
+        <div class="tool-box">
+          <h3>🕒 Live Activity & Recent Threat Feeds</h3>
+          <p class="tool-description">Real-time audit log of recent indicator analyses and computed scores.</p>
+          <pre id="recentScans" class="result-box" style="max-height: 220px;">No scan history yet. Run an analysis below!</pre>
+        </div>
+      </div>
+
       <div class="tools-grid">
         <div class="tool-box">
-          <h3>📁 File Threat Scanner</h3>
-          <p class="tool-description">Upload any file to detect malware, suspicious content, and analyze encryption.</p>
+          <div class="tool-header">
+            <h3>📁 File Threat Scanner</h3>
+            <span class="engine-badge">Static Heuristics</span>
+          </div>
+          <p class="tool-description">Upload any file to analyze signature magic bytes, Shannon entropy, and cryptographic hashes.</p>
           <input type="file" id="fileInput">
-          <button onclick="scanFile()">Scan File</button>
-          <pre id="fileResult" class="result-box">Result will appear here...</pre>
+          <button onclick="scanFile()" class="btn-action">Scan File Telemetry</button>
+          <div id="fileResult" class="modern-result-card" style="display:none;"></div>
         </div>
 
         <div class="tool-box">
-          <h3>🎣 AI Phishing Detector</h3>
-          <p class="tool-description">Paste a URL or message to identify phishing attempts and malicious links.</p>
-          <textarea id="phishText" placeholder="Paste suspicious message…"></textarea>
-          <button onclick="analyzePhishing()">Analyze Message</button>
-          <div id="phishResult" class="scan-result" style="display:none;">
-            <p><strong>Verdict:</strong> <span id="verdictOutput"></span></p>
-            <p><strong>Risk Score:</strong> <span id="riskScoreOutput"></span></p>
-            <p><strong>Reasons:</strong></p>
-            <div id="reasonsListBox"></div>
+          <div class="tool-header">
+            <h3>🎣 AI Phishing Detector</h3>
+            <span class="engine-badge">Homoglyph & Brand Guard</span>
           </div>
+          <p class="tool-description">Paste a suspicious URL, typosquatted domain, or email message to evaluate threat indicators.</p>
+          <textarea id="phishText" placeholder="Paste suspicious URL or message (e.g. http://github.com, gitthuub.com, or urgent alert)..." rows="3"></textarea>
+          <button onclick="analyzePhishing()" class="btn-action">Analyze Threat Indicators</button>
+          <div id="phishResult" class="modern-result-card" style="display:none;"></div>
         </div>
 
         <div class="tool-box">
-          <h3>🔐 Password Strength Analyzer</h3>
-          <p class="tool-description">Test how strong your password is and get tips to make it more secure.</p>
+          <div class="tool-header">
+            <h3>🔐 Password Strength Analyzer</h3>
+            <span class="engine-badge">Entropy & Complexity</span>
+          </div>
+          <p class="tool-description">Evaluate password resilience against brute force, dictionary attacks, and credential stuffing.</p>
           <div class="password-input-wrapper">
-            <input type="password" id="passwordInput" placeholder="Enter password">
+            <input type="password" id="passwordInput" placeholder="Enter password to evaluate (e.g. Cyber#Guard2026!)">
           </div>
-          <button onclick="checkPassword()">Check Strength</button>
-          <div id="passwordResult"></div>
+          <button onclick="checkPassword()" class="btn-action">Audit Password Strength</button>
+          <div id="passwordResult" class="modern-result-card" style="display:none;"></div>
         </div>
 
         <div class="tool-box">
-          <h3>🎯 Phishing Awareness Training</h3>
-          <p class="tool-description">Learn how phishing attacks work through interactive simulated scenarios.</p>
-          <button onclick="startSimulation()">Start Simulation</button>
-          <pre id="simulationResult" class="result-box">Simulation will appear here...</pre>
+          <div class="tool-header">
+            <h3>🎯 Phishing Awareness Training</h3>
+            <span class="engine-badge">Interactive Simulation</span>
+          </div>
+          <p class="tool-description">Learn to recognize modern social engineering tactics through interactive corporate and consumer scenarios.</p>
+          <button onclick="startSimulation()" class="btn-action">Launch Interactive Scenario</button>
+          <div id="simulationResult" class="modern-result-card" style="display:none;"></div>
         </div>
       </div>
 
       <div class="center-box">
-        <div class="tool-box">
-          <h3>🌐 Live Network Attack Visualizer</h3>
-          <p class="tool-description">See real-world examples of network attacks and understand common threat patterns.</p>
-          <button onclick="viewAttacks()">View Attacks</button>
-          <pre id="attackResult" class="result-box">Attack logs will appear here...</pre>
+        <div class="tool-box full-width">
+          <div class="tool-header">
+            <h3>🌐 Network Attack & Intrusion Visualizer</h3>
+            <span class="engine-badge live-pulse">Honeypot IDS Sensor</span>
+          </div>
+          <p class="tool-description">Educational live threat feed demonstrating how firewall rules and intrusion detection systems (IDS/IPS) inspect and neutralize real-world network attacks.</p>
+          <button onclick="viewAttacks()" class="btn-action">Ingest Real-Time Attack Telemetry</button>
+          <div id="attackResult" class="modern-result-card" style="display:none;"></div>
         </div>
       </div>
     </section>
 
-    <!-- New module pages remain available -->
+    <!-- DEDICATED MODULE PANELS -->
     <section class="panel {{ 'show' if active_page=='url' else '' }}" id="url-panel">
-      <h2>URL Analyzer</h2>
-      <input id="urlInput" placeholder="https://example.xyz:8080/login" />
-      <button onclick="analyzeUrl()">Analyze URL</button>
-      <pre id="urlResult"></pre>
+      <div class="tool-header">
+        <div>
+          <h2 style="margin:0 0 4px;">🌐 Advanced URL Threat & Protocol Analyzer</h2>
+          <p class="tool-description">Inspect web links for unencrypted HTTP, brand typosquatting, SSL/TLS certificate validity, and WHOIS domain ownership.</p>
+        </div>
+        <span class="engine-badge live-pulse">Deep Heuristic Engine</span>
+      </div>
+      <div class="panel-input-row" style="display: flex; gap: 10px; margin: 16px 0 12px;">
+        <input id="urlInput" type="text" placeholder="Enter URL or domain (e.g. http://github.com, gitthuub.com, or https://paypal.com)" onkeydown="if(event.key==='Enter') analyzeUrl()" style="flex:1; margin:0;" />
+        <button onclick="analyzeUrl()" class="btn-action" style="width: auto; padding: 0 24px; margin: 0; white-space: nowrap;">Analyze URL</button>
+      </div>
+      <div id="urlResult" class="modern-result-card" style="display:none; margin-top: 14px;"></div>
     </section>
 
     <section class="panel {{ 'show' if active_page=='file' else '' }}" id="file-panel">
-      <h2>File Scanner</h2>
-      <input type="file" id="moduleFileInput" />
-      <button onclick="scanFileModule()">Scan File</button>
-      <pre id="moduleFileResult"></pre>
+      <div class="tool-header">
+        <div>
+          <h2 style="margin:0 0 4px;">📁 File Threat & Payload Scanner</h2>
+          <p class="tool-description">Inspect files for suspicious magic byte signatures, Shannon entropy anomalies, and cryptographic hashes.</p>
+        </div>
+        <span class="engine-badge">Static Heuristics</span>
+      </div>
+      <div class="panel-input-row" style="display: flex; gap: 10px; margin: 16px 0 12px; align-items: center;">
+        <input type="file" id="moduleFileInput" style="flex:1; margin:0;" />
+        <button onclick="scanFileModule()" class="btn-action" style="width: auto; padding: 0 24px; margin: 0; white-space: nowrap;">Scan File Telemetry</button>
+      </div>
+      <div id="moduleFileResult" class="modern-result-card" style="display:none; margin-top: 14px;"></div>
     </section>
 
     <section class="panel {{ 'show' if active_page=='ip' else '' }}" id="ip-panel">
-      <h2>IP / Domain Lookup</h2>
-      <input id="ipInput" placeholder="8.8.8.8 or example.com" />
-      <button onclick="lookupIP()">Lookup</button>
-      <pre id="ipResult"></pre>
+      <div class="tool-header">
+        <div>
+          <h2 style="margin:0 0 4px;">🔍 IP & Threat Intelligence Lookup</h2>
+          <p class="tool-description">Investigate IPv4/IPv6 addresses or domains for geographic location, ISP, ASN reputation, and reverse DNS records.</p>
+        </div>
+        <span class="engine-badge">Geo & ASN OSINT</span>
+      </div>
+      <div class="panel-input-row" style="display: flex; gap: 10px; margin: 16px 0 12px;">
+        <input id="ipInput" type="text" placeholder="Enter IP or domain (e.g. 8.8.8.8, 1.1.1.1, or github.com)" onkeydown="if(event.key==='Enter') lookupIP()" style="flex:1; margin:0;" />
+        <button onclick="lookupIP()" class="btn-action" style="width: auto; padding: 0 24px; margin: 0; white-space: nowrap;">Lookup Threat Data</button>
+      </div>
+      <div id="ipResult" class="modern-result-card" style="display:none; margin-top: 14px;"></div>
     </section>
 
     <section class="panel {{ 'show' if active_page=='email' else '' }}" id="email-panel">
-      <h2>Email Header Analyzer</h2>
-      <textarea id="emailHeaders" rows="10" placeholder="Paste full email headers here"></textarea>
-      <button onclick="analyzeEmail()">Analyze Headers</button>
-      <pre id="emailResult"></pre>
+      <div class="tool-header">
+        <div>
+          <h2 style="margin:0 0 4px;">📨 Email Header & Spoofing Analyzer</h2>
+          <p class="tool-description">Parse RFC 822 email headers to verify SPF, DKIM, DMARC cryptographic sender authentication and detect mail relay spoofing.</p>
+        </div>
+        <span class="engine-badge">Authentication Guard</span>
+      </div>
+      <textarea id="emailHeaders" rows="8" placeholder="Paste full RFC 822 email headers here (From:, Received:, Authentication-Results:, DKIM-Signature:, etc.)..." style="margin: 16px 0 10px;"></textarea>
+      <button onclick="analyzeEmail()" class="btn-action" style="width: auto; padding: 12px 24px;">Analyze Email Headers</button>
+      <div id="emailResult" class="modern-result-card" style="display:none; margin-top: 14px;"></div>
     </section>
   </main>
 

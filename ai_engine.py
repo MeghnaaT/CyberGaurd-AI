@@ -14,18 +14,23 @@ def ai_threat_analysis(analysis_result):
     behaviour = []
     technique = []
 
-    #Rule 1: High Entropy
-    if entropy >=7.5:
-        threat_level = "High"
-        confidence +=40
-        behaviour.append("File shows encrypted or packed characteristics")
-        technique.append("Payload packing / obfuscation")
+    is_compressed = detected_type in {"pdf", "jpg", "png", "zip", "gif"} or "pdf" in mime or "image" in mime or "zip" in mime
+
+    #Rule 1: High Entropy (only malicious for uncompressed/executable files)
+    if entropy >= 7.5:
+        if is_compressed:
+            behaviour.append("File exhibits normal compressed stream characteristics")
+        else:
+            threat_level = "High"
+            confidence += 40
+            behaviour.append("File shows encrypted or packed characteristics")
+            technique.append("Payload packing / obfuscation")
 
     #Rule 2: Executable content
     if "exe" in mime or detected_type =="exe":
         threat_level = "High"
         confidence +=20
-        behaviour.append("Executable code deected")
+        behaviour.append("Executable code detected")
         technique.append("Malware dropper behaviour")
 
     #Rule 3: Unknown header

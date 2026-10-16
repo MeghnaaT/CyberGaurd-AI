@@ -133,10 +133,15 @@ def analyze_file(file_storage):
     risk = 0
     reasons = [] # list of reasons for the risk score
 
-    # entropy rule
+    is_compressed_format = detected_type in {"pdf", "jpg", "png", "zip", "gif"} or basic["ext"] in {"pdf", "jpg", "png", "zip", "docx", "xlsx"}
+
+    # entropy rule (compressed media naturally has high entropy without being malicious)
     if entropy >= 7.5:
-        risk += 50
-        reasons.append("High entropy (possible encrypted/compressed or packed payload)")
+        if is_compressed_format:
+            reasons.append(f"High entropy ({entropy}/8.0) is normal for compressed document/media streams")
+        else:
+            risk += 40
+            reasons.append("High entropy in uncompressed file (possible packed/encrypted payload)")
 
     # magic number mismatch rule
     if detected_type is None:

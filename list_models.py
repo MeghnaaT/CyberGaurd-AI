@@ -6,7 +6,14 @@ print("GEMINI_API_KEY set?", bool(key))
 try:
     genai.configure(api_key=key)
     models = genai.list_models()
-    print("LIST MODELS OUTPUT:")
-    print(json.dumps(models, indent=2))
+    model_list = [
+        {
+            "name": getattr(m, "name", ""),
+            "display_name": getattr(m, "display_name", ""),
+            "supported_generation_methods": getattr(m, "supported_generation_methods", []),
+        }
+        for m in models
+    ]
+    print(json.dumps(model_list, indent=2))
 except Exception:
     traceback.print_exc()
